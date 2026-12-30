@@ -1,0 +1,19 @@
+{
+  "_说明": "艾琳旅途 HUD 的亮点物品规则。match 是物品名里的连续文字，priority 越大越靠前；这是辅助规则，不是游戏内稀有度表。",
+  "radar_radius": 8,
+  "max_highlight_items": 4,
+  "critical_hp_ratio": 0.3,
+  "rare_items": [
+    {"match": "复活药水", "label": "复活保命", "priority": 100},
+    {"match": "以太抗体", "label": "以太防护", "priority": 98},
+    {"match": "传送卷轴", "label": "传送", "priority": 96},
+    {"match": "脱离卷轴", "label": "脱险", "priority": 94},
+    {"match": "太阳的结晶", "label": "稀有素材", "priority": 93},
+    {"match": "星之碎片", "label": "稀有素材", "priority": 91},
+    {"match": "魔法木之种", "label": "稀有种子", "priority": 88},
+    {"match": "神谕卷轴", "label": "神谕", "priority": 86},
+    {"match": "宝石之种", "label": "珍贵种子", "priority": 82},
+    {"match": "巨人草", "label": "珍贵药草", "priority": 78},
+    {"match": "宝石绚烂的药水", "label": "珍贵药水", "priority": 74}
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "voice_name": "DeepFish",
+  "voice_tag": "deepfish-v5turbo-ja",
+  "engine": "GPT-SoVITS v5turbo",
+  "language": "ja",
+  "speed": 0.95,
+  "seed": 20261220,
+  "updated_at": "2026-12-21 20:41:44",
+  "note": "按事件类别预录的通用短句，不是动态文本朗读；DeepFish 日语声线。",
+  "cues": {
+    "area": {
+      "file": "cue_area.wav",
+      "text_ja": "あっ、新しい場所に着いたみたい。まずは周りをよく見て、無理はしないでね。",
+      "text_zh": "好像到新地方了。先好好看看周围，别勉强。",
+      "cue": "area",
+      "duration_s": 5.94,
+      "sr": 48000,
+      "channels": 1,
+      "speed": 0.95,
+      "seed": 20261220,
+      "voice": "DeepFish",
+      "engine": "GPT-SoVITS v5turbo",
+      "sha256": "7203020c5d1f523601e711f54e8ceac9cff4a8d390a47ede2e9aa0c3a183c441"
+    },
+    "rare": {
+      "file": "cue_rare.wav",
+      "text_ja": "お宝みたい！何に使えるか、しっかり確認してから決めようね。",
+      "text_zh": "好像是好东西！先确认用途再决定怎么用。",
+      "cue": "rare",
+      "duration_s": 5.06,
+      "sr": 48000,
+      "channels": 1,
+      "speed": 0.95,
+      "seed": 20261220,
+      "voice": "DeepFish",
+      "engine": "GPT-SoVITS v5turbo",
+      "sha256": "a493a4450ad13776310517c766d334fd5d6689bc0959e139e0a196bedeadf284"
+    },
+    "loot": {
+      "file": "cue_loot.wav",
+      "text_ja": "新しい物を手に入れたね。ちゃんとしまっておこう。",
+      "text_zh": "得到新东西了呢。好好收起来吧。",
+      "cue": "loot",
+      "duration_s": 3.8,
+      "sr": 48000,
+      "channels": 1,
+      "speed": 0.95,
+      "seed": 20261220,
+      "voice": "DeepFish",
+      "engine": "GPT-SoVITS v5turbo",
+      "sha256": "dc7374f9808b323a47f6a0c10fb703c4776c3b89dadc8fb1d16a80bbc1af46b0"
+    },
+    "danger": {
+      "file": "cue_danger.wav",
+      "text_ja": "危ない！体力が残りわずかだよ。すぐに下がって、回復して！",
+      "text_zh": "危险！体力只剩一点了。快退下恢复！",
+      "cue": "danger",
+      "duration_s": 6.36,
+      "sr": 48000,
+      "channels": 1,
+      "speed": 0.95,
+      "seed": 20261220,
+      "voice": "DeepFish",
+      "engine": "GPT-SoVITS v5turbo",
+      "sha256": "af416133c9d0f5c20e0e3ff24a0954e625252de11682622206b4e95d6a17c089"
+    }
+  }
+}

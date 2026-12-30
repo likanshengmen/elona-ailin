@@ -1,0 +1,68 @@
+# ============================================================
+#  艾琳军师 / 艾琳桌宠 · 仓库忽略规则
+#  原则：仓库只放「源码 + 素材」，成品二进制通过 GitHub Releases 分发
+# ============================================================
+
+# ---------- 1. 成品包与构建产物 ----------
+# Electron 桌宠运行时：ailin-pet.exe(195 MB)、Chromium 的 dll/pak/icudtl 等
+# 全是编译产物，体积 319 MB，进仓库只会拖慢每一次 clone
+艾琳桌宠/*
+!艾琳桌宠/README.md
+!艾琳桌宠/启动艾琳.ps1
+# 若坚持把桌宠运行时一起入库：注释掉上面三行，并启用 .gitattributes 里的 LFS 规则
+
+# 内置便携版 Python 运行环境（3.12.14，3003 个文件），可用 requirements.txt 重建
+运行环境/
+
+# Live2D 模型（版权归原作者，由使用者自行下载放置，绝不入库）
+艾琳桌宠/models/
+
+# ---------- 2. Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# ---------- 3. 运行时数据与本机状态 ----------
+# 军师与桌宠运行后会生成：runtime、记忆、衣柜状态、日志、令牌等
+AI军师/runtime/
+AI军师/记忆/
+AI军师/记忆备份/
+AI军师/logs/
+艾琳桌宠/data/
+*.log
+*.tmp
+*.bak
+
+# 崩溃转储
+*.dmp
+crash.dmp
+
+# ---------- 4. 敏感信息 ----------
+# 只提交模板，不提交真实密钥（advisor_config.json 可入库，但 api_key 必须留空）
+.env
+.env.*
+!.env.example
+*api_key*.json
+secrets.json
+*.pem
+*.key
+
+# ---------- 5. 编辑器与系统垃圾 ----------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

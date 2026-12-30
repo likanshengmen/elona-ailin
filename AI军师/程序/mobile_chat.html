@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1413">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="艾琳军师">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<title>艾琳 · 手机军师</title>
+<style>
+  :root {
+    --bg: #0d1413; --panel: #17211f; --panel2: #1e2a28; --line: #384a46; --line-soft: #2a3836;
+    --gold: #e8c07c; --gold-soft: #c9a86c; --text: #e9efec; --muted: #9aaba7; --dim: #70837f;
+    --teal: #74d6c1; --rose: #ef8f9c;
+    --header-h: 98px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(120% 70% at 85% -10%, rgba(232, 192, 124, .11), transparent 60%),
+      radial-gradient(90% 60% at 0% 100%, rgba(116, 214, 193, .07), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, textarea, input { font: inherit; color: inherit; }
+
+  /* ---------- 顶栏 ---------- */
+  header {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 20;
+    padding: calc(10px + var(--safe-top)) 16px 10px;
+    background: linear-gradient(180deg, rgba(13, 20, 19, .97) 65%, rgba(13, 20, 19, .86));
+    border-bottom: 1px solid var(--line-soft);
+    backdrop-filter: blur(10px);
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .seal {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    border: 1px solid var(--gold-soft); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "STKaiti", "KaiTi", "Songti SC", serif; font-size: 20px;
+    background: radial-gradient(circle at 35% 30%, #2b3b37, #131d1b);
+  }
+  .title { flex: 1; min-width: 0; }
+  .title h1 { margin: 0; font-size: 17px; letter-spacing: .08em; font-weight: 600; }
+  .title p { margin: 1px 0 0; font-size: 10px; letter-spacing: .22em; color: var(--dim); }
+  .conn { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); flex: none; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); box-shadow: 0 0 0 3px rgba(112, 131, 127, .14); }
+  .dot.on { background: var(--teal); box-shadow: 0 0 0 3px rgba(116, 214, 193, .14); }
+  .dot.off { background: var(--rose); box-shadow: 0 0 0 3px rgba(239, 143, 156, .14); }
+  .state-row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 11.5px; color: var(--muted); min-height: 16px; }
+  .state-row .area { color: var(--gold-soft); }
+  .state-row .status { color: var(--dim); }
+  .state-row .status.busy { color: var(--gold-soft); }
+
+  /* ---------- 对话区 ---------- */
+  main {
+    position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: calc(var(--header-h) + var(--safe-top) + 10px) 14px calc(104px + var(--safe-bottom));
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .intro { margin: 14px 4px 18px; padding: 14px 16px; border: 1px solid var(--line-soft); border-radius: 14px; background: rgba(23, 33, 31, .6); }
+  .intro h2 { margin: 0 0 6px; font-size: 15px; color: var(--gold); font-weight: 600; letter-spacing: .04em; }
+  .intro p { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+  .hide { display: none !important; }
+
+  .row { display: flex; gap: 8px; margin: 0 0 14px; align-items: flex-start; }
+  .row.user { justify-content: flex-end; }
+  .avatar {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "STKaiti", "KaiTi", "Songti SC", serif; font-size: 17px; color: var(--gold);
+    background: radial-gradient(circle at 35% 30%, #2c3c38, #131d1b); border: 1px solid var(--line);
+  }
+  .col { max-width: min(82%, 560px); min-width: 0; }
+  .row.user .col { max-width: min(84%, 560px); display: flex; flex-direction: column; align-items: flex-end; }
+  .bubble {
+    font-size: 14.5px; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere;
+    padding: 9px 13px; border-radius: 14px;
+  }
+  .row.ai .bubble { background: var(--panel); border: 1px solid var(--line-soft); border-top-left-radius: 4px; }
+  .row.user .bubble { background: #25362f; border: 1px solid #3d564c; border-top-right-radius: 4px; color: #f2f5ec; }
+  .row.ai.error .bubble { border-color: rgba(239, 143, 156, .45); color: #f4c6cc; background: #241a1c; }
+  .row.pending .bubble { opacity: .88; }
+  .meta { font-size: 10.5px; color: var(--dim); margin-top: 4px; padding: 0 3px; letter-spacing: .02em; overflow-wrap: anywhere; }
+  .msg-img { margin-bottom: 6px; max-width: 100%; }
+  .msg-img img { display: block; max-width: 100%; max-height: 280px; border-radius: 12px; border: 1px solid var(--line-soft); background: #101918; cursor: zoom-in; }
+  .msg-img.loading img { display: none; }
+  .msg-img.loading::before {
+    content: '图片加载中…'; display: flex; align-items: center; justify-content: center;
+    width: 132px; height: 86px; border-radius: 12px; border: 1px dashed var(--line);
+    color: var(--dim); font-size: 11px;
+  }
+  .msg-img.broken { font-size: 11px; color: var(--dim); padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; align-items: center; }
+  .typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold-soft); animation: blink 1.2s infinite ease-in-out; }
+  .typing i:nth-child(2) { animation-delay: .18s; }
+  .typing i:nth-child(3) { animation-delay: .36s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+  .day-note { text-align: center; color: var(--dim); font-size: 10.5px; margin: 4px 0 16px; letter-spacing: .1em; }
+
+  /* ---------- 底部输入 ---------- */
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: linear-gradient(0deg, rgba(13, 20, 19, .985) 70%, rgba(13, 20, 19, .86));
+    border-top: 1px solid var(--line-soft);
+    padding: 9px 12px calc(8px + var(--safe-bottom));
+  }
+  body.has-attach main { padding-bottom: calc(166px + var(--safe-bottom)); }
+  .attach-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 6px 8px;
+    background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px;
+  }
+  .attach-bar img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+  .attach-bar .attach-info { flex: 1; min-width: 0; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .attach-bar .attach-remove { flex: none; border: 0; background: transparent; color: var(--rose); font-size: 12px; padding: 6px 8px; cursor: pointer; }
+  .composer { display: flex; gap: 8px; align-items: flex-end; }
+  .attach {
+    flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--gold); font-size: 20px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .attach:active { background: var(--panel2); }
+  .composer textarea {
+    flex: 1; resize: none; min-height: 42px; max-height: 120px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 9px 12px; font-size: 15px; line-height: 1.5; outline: none;
+    color: var(--text); caret-color: var(--gold);
+  }
+  .composer textarea:focus { border-color: var(--gold-soft); box-shadow: 0 0 0 2px rgba(232, 192, 124, .12); }
+  .composer textarea::placeholder { color: var(--dim); }
+  .send {
+    flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid #d7b270;
+    background: linear-gradient(180deg, #e8c07c, #c9a86c); color: #1a211c;
+    font-size: 19px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .send:disabled { opacity: .45; cursor: default; }
+  .foot-hint { margin: 5px 2px 0; font-size: 10px; color: var(--dim); min-height: 13px; line-height: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foot-hint.warn { color: var(--rose); }
+
+  /* ---------- 口令页 ---------- */
+  .lock {
+    position: fixed; inset: 0; z-index: 60; background: rgba(13, 20, 19, .97);
+    display: flex; align-items: center; justify-content: center; padding: 28px;
+  }
+  .lock-card { width: min(360px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px; }
+  .lock-card h2 { margin: 0 0 6px; font-size: 17px; color: var(--gold); letter-spacing: .06em; }
+  .lock-card p { margin: 0 0 14px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+  .lock-card input {
+    width: 100%; background: #101918; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; outline: none; margin-bottom: 10px;
+  }
+  .lock-card input:focus { border-color: var(--gold-soft); }
+  .lock-card button {
+    width: 100%; border: 0; border-radius: 10px; padding: 10px 12px; cursor: pointer;
+    background: linear-gradient(180deg, #e8c07c, #c9a86c); color: #1a211c; font-weight: 600; letter-spacing: .1em;
+  }
+  .lock-msg { min-height: 17px; margin-top: 9px; font-size: 11.5px; color: var(--rose); }
+
+  /* ---------- 看图 ---------- */
+  .viewer {
+    position: fixed; inset: 0; z-index: 90; background: rgba(4, 8, 8, .94);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+  .viewer-close {
+    position: absolute; top: calc(10px + var(--safe-top)); right: 14px; width: 38px; height: 38px;
+    border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    font-size: 18px; cursor: pointer; line-height: 1;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <div class="seal">艾</div>
+    <div class="title">
+      <h1>艾琳 · 手机军师</h1>
+      <p>ELONA PLUS · 连回家的聊天窗</p>
+    </div>
+    <div class="conn"><span id="dot" class="dot"></span><span id="connText">连接中</span></div>
+  </div>
+  <div class="state-row">
+    <span id="stateArea" class="area">读取电脑上的游戏状态…</span>
+    <span id="stateStats"></span>
+    <span id="stateStatus" class="status"></span>
+  </div>
+</header>
+
+<main id="chat">
+  <section id="intro" class="intro">
+    <h2>旅人，我在。</h2>
+    <p>这边连的是电脑上那位军师：看的是同一份游戏状态，用的是同一份记忆和性格表，换的也是同一份中转站配置。<br>你在手机上说的话会算进她的记忆里；电脑那边问话时先答电脑。<br>也可以点输入栏左边的 ＋，把截图或照片发给她看（一次一张）。</p>
+  </section>
+  <div class="day-note">— 对话从这里开始 —</div>
+  <div id="pending"></div>
+</main>
+
+<footer>
+  <div id="attachBar" class="attach-bar hide">
+    <img id="attachThumb" alt="待发送的图片">
+    <span id="attachInfo" class="attach-info"></span>
+    <button id="attachRemove" class="attach-remove" type="button">移除</button>
+  </div>
+  <div class="composer">
+    <button id="attachBtn" class="attach" type="button" aria-label="添加图片" title="添加图片">＋</button>
+    <textarea id="input" rows="1" maxlength="2000" placeholder="想对艾琳说什么…" enterkeyhint="send"></textarea>
+    <button id="send" class="send" type="button" aria-label="发送">➤</button>
+  </div>
+  <input id="fileInput" class="hide" type="file" accept="image/*">
+  <div id="hint" class="foot-hint">只读游戏数据 · 不改存档 · 手机问的不弹地图、不换装</div>
+</footer>
+
+<div id="lock" class="lock hide">
+  <div class="lock-card">
+    <h2>艾琳 · 手机军师</h2>
+    <p>请把电脑上 <code>AI军师\runtime\mobile_link.txt</code> 里的整条链接发到手机浏览器打开；也可以在这里粘贴其中的口令。</p>
+    <input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="口令">
+    <button id="tokenBtn" type="button">进 入</button>
+    <div id="lockMsg" class="lock-msg"></div>
+  </div>
+</div>
+
+<div id="viewer" class="viewer hide" role="dialog" aria-label="查看图片">
+  <img id="viewerImg" alt="查看的图片">
+  <button id="viewerClose" class="viewer-close" type="button" aria-label="关闭">✕</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var TOKEN_KEY = 'elona_mobile_token_v1';
+  var S = { token: '', lastSeq: 0, started: false, pollTimer: null, sending: false,
+            connected: null, pending: {}, initLoaded: false, attach: null, imgCache: {} };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var chat = $('chat'), pendingBox = $('pending'), intro = $('intro');
+  var input = $('input'), sendBtn = $('send'), hint = $('hint'), lock = $('lock');
+  var dot = $('dot'), connText = $('connText');
+  var viewer = $('viewer'), viewerImg = $('viewerImg');
+  var attachBar = $('attachBar'), attachBtn = $('attachBtn'), attachThumb = $('attachThumb');
+  var attachInfo = $('attachInfo'), attachRemove = $('attachRemove'), fileInput = $('fileInput');
+
+  function fetchImageUrl(id) {
+    if (S.imgCache[id]) return Promise.resolve(S.imgCache[id]);
+    return fetchTimeout('/image/' + encodeURIComponent(id), { headers: { 'X-Elona-Token': S.token }, cache: 'force-cache' }, 20000)
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      }).then(function (blob) {
+        var u = URL.createObjectURL(blob);
+        S.imgCache[id] = u;
+        return u;
+      });
+  }
+
+  function openViewer(url) {
+    viewerImg.src = url;
+    viewer.classList.remove('hide');
+  }
+  function closeViewer() {
+    viewer.classList.add('hide');
+    viewerImg.removeAttribute('src');
+  }
+
+  function loadImageInto(imgEl, box, id) {
+    fetchImageUrl(id).then(function (u) {
+      imgEl.src = u;
+      box.classList.remove('loading');
+      imgEl.addEventListener('click', function () { openViewer(u); });
+    }).catch(function () {
+      box.classList.remove('loading');
+      box.classList.add('broken');
+      box.textContent = '图片已不在了或加载失败';
+    });
+  }
+
+  // 先吃 #t=口令，然后把它从地址栏抹掉；以后用本机浏览器记住的口令。
+  try {
+    var hp = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var ht = hp.get('t');
+    if (ht) {
+      S.token = ht;
+      localStorage.setItem(TOKEN_KEY, ht);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch (e) {}
+  if (!S.token) { try { S.token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {} }
+
+  function setConn(kind, text) {
+    dot.className = 'dot' + (kind ? ' ' + kind : '');
+    connText.textContent = text;
+  }
+  function setHint(text, warn) {
+    hint.textContent = text;
+    hint.className = 'foot-hint' + (warn ? ' warn' : '');
+  }
+  function defaultHint() { setHint('只读游戏数据 · 不改存档 · 手机问的不弹地图、不换装'); }
+
+  function showLock(msg) {
+    lock.classList.remove('hide');
+    $('lockMsg').textContent = msg || '';
+    setTimeout(function () { try { $('tokenInput').focus(); } catch (e) {} }, 60);
+  }
+  function hideLock() { lock.classList.add('hide'); }
+
+  function esc(s) { return String(s == null ? '' : s); }
+
+  function nearBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140; }
+  function scrollBottom() { chat.scrollTop = chat.scrollHeight; }
+
+  function addRow(role, text, meta, at, opts) {
+    opts = opts || {};
+    var row = document.createElement('div');
+    row.className = 'row ' + (role === 'user' ? 'user' : 'ai') + (opts.error ? ' error' : '') + (opts.pending ? ' pending' : '');
+    if (opts.jobId) row.dataset.jobId = opts.jobId;
+    if (role === 'assistant') {
+      var av = document.createElement('div'); av.className = 'avatar'; av.textContent = '艾';
+      row.appendChild(av);
+    }
+    var col = document.createElement('div'); col.className = 'col';
+    if (opts.imageId || opts.imagePreview) {
+      var box = document.createElement('div'); box.className = 'msg-img';
+      var im = document.createElement('img'); im.alt = '发送的图片';
+      box.appendChild(im);
+      col.appendChild(box);
+      if (opts.imagePreview) {
+        im.src = opts.imagePreview;
+        im.addEventListener('click', function () { openViewer(opts.imagePreview); });
+      } else if (opts.imageId) {
+        box.classList.add('loading');
+        loadImageInto(im, box, opts.imageId);
+      }
+    }
+    var b = document.createElement('div'); b.className = 'bubble'; b.textContent = text;
+    col.appendChild(b);
+    if (at || meta) {
+      var m = document.createElement('div'); m.className = 'meta';
+      var bits = [];
+      if (meta) bits.push(meta);
+      if (at) bits.push(at);
+      m.textContent = bits.join(' · ');
+      col.appendChild(m);
+    }
+    row.appendChild(col);
+    chat.insertBefore(row, pendingBox);
+    return row;
+  }
+
+  function addTyping() {
+    var row = document.createElement('div');
+    row.className = 'row ai';
+    row.id = 'typingRow';
+    row.innerHTML = '<div class="avatar">艾</div><div class="col"><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>';
+    chat.insertBefore(row, pendingBox);
+    return row;
+  }
+  function removeTyping() { var t = $('typingRow'); if (t && t.parentNode) t.parentNode.removeChild(t); }
+
+  function renderAll(messages) {
+    // 只用于首次加载/重新连上后重建整个聊天区
+    var old = chat.querySelectorAll('.row');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    removeTyping();
+    messages.forEach(function (m) { addRow(m.role, m.text, m.meta || (m.role === 'assistant' && !m.error ? '艾琳 · 军师' : ''), m.at, { error: !!m.error, imageId: m.image }); });
+    if (messages.length) intro.classList.add('hide');
+    scrollBottom();
+  }
+
+  function appendMessages(messages) {
+    if (!messages || !messages.length) return;
+    var wasNear = nearBottom();
+    messages.forEach(function (m) {
+      if (m.role === 'user' && m.job_id) {
+        delete S.pending[m.job_id];
+        var el = pendingBox.querySelector('[data-job-id="' + m.job_id + '"]');
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }
+      addRow(m.role, m.text, m.meta || (m.role === 'assistant' && !m.error ? '艾琳 · 军师' : ''), m.at, { error: !!m.error, imageId: m.image });
+      if (m.role === 'assistant' && m.error) setHint(m.text, true);
+    });
+    intro.classList.add('hide');
+    if (wasNear) scrollBottom();
+  }
+
+  function renderPending() {
+    pendingBox.innerHTML = '';
+    var keys = Object.keys(S.pending);
+    keys.forEach(function (id) {
+      var item = S.pending[id];
+      if (typeof item === 'string') item = { text: item, preview: '' };
+      var row = addRow('user', item.text, '排队中…', '', { pending: true, jobId: id, imagePreview: item.preview || '' });
+      pendingBox.appendChild(row);
+    });
+    removeTyping();
+    if (keys.length) addTyping();
+  }
+
+  function sendPending(text, jobId, imagePreview) {
+    S.pending[jobId] = { text: text, preview: imagePreview || '' };
+    renderPending();
+    intro.classList.add('hide');
+    scrollBottom();
+  }
+
+  function setAttachment(dataUrl) {
+    S.attach = { dataUrl: dataUrl, preview: dataUrl };
+    attachThumb.src = dataUrl;
+    var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    var kb = Math.max(1, Math.round(b64.length * 0.75 / 1024));
+    attachInfo.textContent = '图片约 ' + kb + ' KB，将随这条消息一起发送';
+    attachBar.classList.remove('hide');
+    document.body.classList.add('has-attach');
+    defaultHint();
+    scrollBottom();
+  }
+
+  function clearAttachment(silent) {
+    S.attach = null;
+    fileInput.value = '';
+    attachThumb.removeAttribute('src');
+    attachInfo.textContent = '';
+    attachBar.classList.add('hide');
+    document.body.classList.remove('has-attach');
+    if (!silent) defaultHint();
+  }
+
+  function pickImage(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { setHint('只能选截图或照片这类图片文件。', true); return; }
+    setHint('正在整理图片…');
+    var reader = new FileReader();
+    reader.onerror = function () { setHint('这张图片读不出来，请换一张。', true); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var MAX = 1600;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('bad size');
+          var scale = Math.min(1, MAX / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          setAttachment(cv.toDataURL('image/jpeg', 0.86));
+        } catch (e) {
+          setHint('这张图片处理失败，请换一张 JPG、PNG 格式的截图或照片。', true);
+        }
+      };
+      img.onerror = function () { setHint('这张图片打不开，请换一张 JPG、PNG 格式的截图或照片。', true); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateState(data) {
+    var st = data.state;
+    $('stateArea').textContent = st ? (st.area || '未知地点') + ' · 回合 ' + (st.turn == null ? '—' : st.turn)
+                                     : '还没接入游戏数据';
+    $('stateStats').textContent = st ? ('HP ' + st.hp + '/' + st.max_hp + ' · MP ' + st.mp + '/' + st.max_mp +
+                                        ' · Lv ' + st.level + ' · ' + st.gold + ' gp') : '';
+    var status = $('stateStatus');
+    if (data.busy) {
+      status.textContent = data.mobile_busy ? '艾琳正在想你的问题…' : '艾琳正在回答电脑那边…';
+      status.className = 'status busy';
+    } else if (data.waiting > 0) {
+      status.textContent = '还有 ' + data.waiting + ' 个手机问题在排队';
+      status.className = 'status busy';
+    } else {
+      status.textContent = st ? '电脑上的军师在线' : '先在电脑上启动游戏并读档';
+      status.className = 'status';
+    }
+  }
+
+  function authHeaders() { return { 'X-Elona-Token': S.token, 'Content-Type': 'application/json' }; }
+
+  function fetchTimeout(url, options, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctl = null;
+      try { ctl = new AbortController(); } catch (e) {}
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error('timeout')); }, ms || 9000);
+      var opts = Object.assign({}, options || {});
+      if (ctl) opts.signal = ctl.signal;
+      fetch(url, opts).then(function (r) { clearTimeout(timer); resolve(r); },
+                            function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+
+  function goOffline() {
+    S.connected = false;
+    setConn('off', '离线');
+    $('stateStatus').textContent = '连不上电脑上的军师（电脑关机或军师没开？）';
+    $('stateStatus').className = 'status busy';
+    schedule(5000);
+  }
+
+  function schedule(ms) {
+    if (S.pollTimer) clearTimeout(S.pollTimer);
+    S.pollTimer = setTimeout(poll, ms);
+  }
+
+  function poll() {
+    S.pollTimer = null;
+    if (!S.token) return;
+    var url = '/history?limit=30';
+    if (S.initLoaded) url = '/history?after=' + S.lastSeq;
+    fetchTimeout(url, { headers: authHeaders(), cache: 'no-store' }, 10000).then(function (r) {
+      if (r.status === 401) { S.initLoaded = false; showLock('口令不对，或者电脑上换了新口令。'); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      S.connected = true;
+      setConn('on', '已连接');
+      if (!S.initLoaded) {
+        renderAll(data.messages || []);
+        S.initLoaded = true;
+      } else if (data.messages && data.messages.length) {
+        appendMessages(data.messages);
+        scrollBottomMaybe();
+      }
+      if (typeof data.nextSeq === 'number' && data.nextSeq > S.lastSeq) S.lastSeq = data.nextSeq;
+      if (data.nextSeq && S.lastSeq === 0 && data.messages && data.messages.length) S.lastSeq = data.nextSeq;
+      updateState(data);
+      renderPending();
+      var delay = (data.busy || data.waiting > 0 || Object.keys(S.pending).length > 0) ? 900 : 3200;
+      if (document.hidden) delay = 7000;
+      schedule(delay);
+    }).catch(function (e) {
+      goOffline();
+    });
+  }
+
+  function scrollBottomMaybe() { scrollBottom(); }
+
+  function submit() {
+    if (S.sending) return;
+    var text = input.value.trim();
+    var attach = S.attach;
+    if (!text && !attach) { input.focus(); return; }
+    if (!S.token) { showLock(''); return; }
+    if (text.length > 2000) { setHint('问题太长了，最多 2000 字。', true); return; }
+    S.sending = true;
+    sendBtn.disabled = true;
+    setHint(attach ? '正在把图片递给电脑上的军师…' : '正在递给电脑上的军师…');
+    var payload = { text: text };
+    if (attach) payload.image = attach.dataUrl;
+    fetchTimeout('/chat', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify(payload), cache: 'no-store'
+    }, attach ? 40000 : 12000).then(function (r) {
+      return r.json().then(function (data) { return { status: r.status, data: data }; });
+    }).then(function (res) {
+      S.sending = false; sendBtn.disabled = false;
+      if (res.status === 401) { showLock('口令不对，或者电脑上换了新口令。'); return; }
+      if (!res.data || !res.data.ok) { setHint((res.data && res.data.error) || '没有递出去，请再试一次。', true); return; }
+      input.value = ''; autoSize();
+      sendPending(text || '给你看一张图片。', res.data.jobId, attach ? attach.preview : '');
+      if (attach) clearAttachment(true);
+      defaultHint();
+      schedule(300);
+    }).catch(function (e) {
+      S.sending = false; sendBtn.disabled = false;
+      setHint('递不出去：连不上电脑上的军师。', true);
+      goOffline();
+    });
+  }
+
+  function autoSize() { input.style.height = 'auto'; input.style.height = Math.min(120, Math.max(42, input.scrollHeight)) + 'px'; }
+
+  input.addEventListener('input', autoSize);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault(); submit();
+    }
+  });
+  sendBtn.addEventListener('click', submit);
+  attachBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () { pickImage(fileInput.files && fileInput.files[0]); });
+  attachRemove.addEventListener('click', function () { clearAttachment(false); });
+  viewer.addEventListener('click', function (e) { if (e.target === viewer || e.target.id === 'viewerClose') closeViewer(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !viewer.classList.contains('hide')) closeViewer(); });
+
+  function unlock() {
+    var t = $('tokenInput').value.trim();
+    if (!t) { $('lockMsg').textContent = '先粘贴或输入口令。'; return; }
+    S.token = t;
+    try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {}
+    hideLock();
+    $('tokenInput').value = '';
+    S.lastSeq = 0; S.initLoaded = false;
+    S.pending = {};
+    start();
+  }
+  $('tokenBtn').addEventListener('click', unlock);
+  $('tokenInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.started) { schedule(50); }
+  });
+
+  function start() {
+    S.started = true;
+    setConn('', '连接中');
+    S.pollTimer = null;
+    poll();
+  }
+
+  if (!S.token) {
+    setConn('off', '未输入口令');
+    showLock('');
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

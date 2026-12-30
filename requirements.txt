@@ -1,0 +1,13 @@
+# 艾琳军师运行时依赖
+# 对应「运行环境\Python」中的便携版 Python 3.12.14
+# 安装：py -3.12 -m venv .venv && .venv\Scripts\pip install -r requirements.txt
+
+numpy==2.3.5
+pillow==12.3.0
+
+# ---------- 可选：按需启用 ----------
+# 语音合成相关（仅在启用 TTS 时需要；GPT-SoVITS 引擎本体不随包分发，
+# 需自行部署后把路径接入 AI军师\程序\voice_tts.py）
+# torch>=2.0
+# torchaudio>=2.0
+# sounddevice>=0.5

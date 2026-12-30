@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "艾琳 · 手机军师",
+  "short_name": "艾琳军师",
+  "description": "连回电脑上同一个艾琳军师的手机聊天窗，只在家里局域网使用。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1413",
+  "theme_color": "#0d1413",
+  "icons": [
+    {
+      "src": "/mobile_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mobile_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mobile_icon_maskable_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

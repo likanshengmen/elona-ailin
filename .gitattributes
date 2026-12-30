@@ -1,0 +1,50 @@
+# ============================================================
+#  艾琳军师 / 艾琳桌宠 · 文件属性
+# ============================================================
+
+# 默认按文本处理，统一 LF，避免 Windows 与 Linux 混提交产生整文件 diff
+* text=auto eol=lf
+
+# Windows 脚本保持 CRLF，否则 .bat / .ps1 可能提示「不是有效的命令」
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 明确声明二进制，禁止换行符转换与文本 diff
+*.exe binary
+*.dll binary
+*.pyd binary
+*.pak binary
+*.bin binary
+*.dat binary
+*.ico binary
+*.whl binary
+*.zip binary
+*.7z binary
+*.rar binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.bmp binary
+*.psd binary
+*.aseprite binary
+
+# ---------- Git LFS（默认关闭，按需启用）----------
+# 现状：大二进制（ailin-pet.exe、运行环境）已被 .gitignore 排除，仓库暂不需要 LFS。
+# 以后若要提交单文件 > 50 MB 的素材或成品，先执行 `git lfs install`，再取消下面注释：
+#
+# *.exe   filter=lfs diff=lfs merge=lfs -text
+# *.dll   filter=lfs diff=lfs merge=lfs -text
+# *.psd   filter=lfs diff=lfs merge=lfs -text
+# *.zip   filter=lfs diff=lfs merge=lfs -text
+# *.7z    filter=lfs diff=lfs merge=lfs -text
+# *.mp4   filter=lfs diff=lfs merge=lfs -text
